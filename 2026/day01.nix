@@ -1,6 +1,7 @@
 let
   pkgs = import <nixpkgs> { };
   lib = pkgs.lib;
+  lib' = import ./lib.nix { inherit lib; };
   input = lib.readFile ./inputs/day01.txt;
 
   ids = lib.pipe input [
@@ -8,7 +9,7 @@ let
     (lib.filter (x: x != ""))
   ];
 
-  counts = lib.foldl (acc: n: acc // { ${n} = (acc.${n} or 0) + 1; }) { } ids;
+  counts = lib'.countElems ids;
 
   sortedCounts = lib.pipe counts [
     lib.attrsToList

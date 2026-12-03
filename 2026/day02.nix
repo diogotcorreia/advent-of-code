@@ -1,6 +1,7 @@
 let
   pkgs = import <nixpkgs> { };
   lib = pkgs.lib;
+  lib' = import ./lib.nix { inherit lib; };
   input = lib.readFile ./inputs/day02.txt;
 
   mod =
@@ -43,7 +44,6 @@ let
     (x: x.distance)
   ];
 
-  countInstructions = lib.foldl (acc: n: acc // { ${n} = (acc.${n} or 0) + 1; }) { };
   maxDistance =
     counts:
     lib.pipe "rvbgyo" [
@@ -69,7 +69,7 @@ let
   mkPart2 = lib.flip lib.pipe [
     lib.trim
     lib.stringToCharacters
-    countInstructions
+    lib'.countElems
     maxDistance
   ];
 in

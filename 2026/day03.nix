@@ -1,6 +1,7 @@
 let
   pkgs = import <nixpkgs> { };
   lib = pkgs.lib;
+  lib' = import ./lib.nix { inherit lib; };
   input = lib.readFile ./inputs/day03.txt;
 
   parseInput = lib.flip lib.pipe [
@@ -9,23 +10,13 @@ let
     (lib.map lib.stringToCharacters)
   ];
 
-  elemAtSafe =
-    list: i: if list == null || i < 0 || i >= lib.length list then null else lib.elemAt list i;
-  cellAt =
-    grid: x: y:
-    elemAtSafe (elemAtSafe grid y) x;
-  mapGrid = fn: lib.imap0 (y: lib.imap0 (x: fn x y));
-  sumList = lib.foldl lib.add 0;
-  # avoid exceeding max call depth by folding over one row at a time
-  sumGrid = grid: sumList (lib.map sumList grid);
-
   countSquares' =
     useRot: grid:
     let
       sizeX = lib.length (lib.head grid);
       sizeY = lib.length grid;
 
-      cellAt' = cellAt grid;
+      cellAt' = lib'.cellAt grid;
       isSquare =
         # rot is zero in part 1
         x: y: rot: side:
@@ -63,12 +54,12 @@ let
           lib.length
         ];
 
-      mapGrid' = mapGrid (
+      mapGrid' = lib'.mapGrid (
         x: y: cell:
         if cell == "#" then countSquare x y else 0
       );
     in
-    sumGrid (mapGrid' grid);
+    lib'.sumGrid (mapGrid' grid);
 
   mkPart1 = lib.flip lib.pipe [
     parseInput
